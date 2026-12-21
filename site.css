@@ -107,12 +107,31 @@ a { color: inherit; text-decoration: none; }
 
 .primary-button { transition: transform .25s ease, background .25s ease; }
 .primary-button:hover { transform: translateY(-2px); background: #ef6b38; }
+@media (max-width: 700px) and (max-height: 768px) {
+  .site-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px;
+    gap: 10px 12px;
+  }
+  .site-header .brand { grid-column: 1 / -1; justify-self: start; }
+  .site-header .primary-button.header-book {
+    display: inline-flex;
+    margin: 0;
+    min-height: 44px;
+    align-items: center;
+    white-space: normal;
+    text-align: center;
+    background: #aa401c;
+  }
+}
 .menu-overlay {
   position: fixed;
   inset: 0;
   z-index: 20;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 28px clamp(24px, 6vw, 80px) 40px;
   background: var(--cream);
   opacity: 0;
@@ -120,6 +139,8 @@ a { color: inherit; text-decoration: none; }
   transform: translateY(-2%);
   transition: opacity .3s ease, transform .3s ease, visibility .3s;
 }
+.menu-overlay > * { flex-shrink: 0; }
+.menu-overlay.is-open { transition-property: opacity, transform; }
 .menu-overlay.is-open { opacity: 1; visibility: visible; transform: translateY(0); }
 .menu-top { display: flex; justify-content: space-between; align-items: center; }
 .menu-brand { font-size: 12px; font-weight: 700; letter-spacing: .16em; }

@@ -39,13 +39,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const menu = document.querySelector('.menu-overlay');
   const openMenu = document.querySelector('.menu-button');
   const closeMenu = document.querySelector('.menu-close');
+  openMenu?.setAttribute('aria-expanded', 'false');
 
   const setMenu = (open) => {
     if (!menu) return;
+    if (!open) openMenu?.focus({ preventScroll: true });
+    openMenu?.setAttribute('aria-expanded', String(open));
+    menu.inert = !open;
     menu.classList.toggle('is-open', open);
     menu.setAttribute('aria-hidden', String(!open));
     document.body.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      menu.scrollTop = 0;
+      closeMenu?.focus({ preventScroll: true });
+    }
   };
+
+  menu?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setMenu(false);
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const last = menu.querySelector('.menu-cta');
+    if (e.shiftKey ? e.target === closeMenu : e.target === last) {
+      e.preventDefault();
+      (e.shiftKey ? last : closeMenu)?.focus();
+    }
+  });
 
   openMenu?.addEventListener('click', () => setMenu(true));
   closeMenu?.addEventListener('click', () => setMenu(false));
