@@ -39,12 +39,39 @@ document.addEventListener('DOMContentLoaded', () => {
   const menu = document.querySelector('.menu-overlay');
   const openMenu = document.querySelector('.menu-button');
   const closeMenu = document.querySelector('.menu-close');
+  openMenu?.setAttribute('aria-expanded', 'false');
 
   const setMenu = (open) => {
     if (!menu) return;
+    if (!open) openMenu?.focus({ preventScroll: true });
+    openMenu?.setAttribute('aria-expanded', String(open));
+    menu.inert = !open;
     menu.classList.toggle('is-open', open);
     menu.setAttribute('aria-hidden', String(!open));
     document.body.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      document.addEventListener('keydown', handleMenuKey, true);
+      menu.scrollTop = 0;
+      closeMenu?.focus({ preventScroll: true });
+    } else {
+      document.removeEventListener('keydown', handleMenuKey, true);
+    }
+  };
+
+  const handleMenuKey = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setMenu(false);
+      return;
+    }
+    if (e.key !== 'Tab' || e.ctrlKey || e.metaKey) return;
+    // Safari may skip links on Tab. Step through the menu in DOM order.
+    const items = Array.from(menu.querySelectorAll('button:enabled, a[href]'));
+    if (!items.length) return;
+    e.preventDefault();
+    if (e.shiftKey) items.reverse();
+    const index = items.indexOf(document.activeElement);
+    items[(index + 1) % items.length].focus();
   };
 
   openMenu?.addEventListener('click', () => setMenu(true));
