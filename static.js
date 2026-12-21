@@ -50,24 +50,29 @@ document.addEventListener('DOMContentLoaded', () => {
     menu.setAttribute('aria-hidden', String(!open));
     document.body.style.overflow = open ? 'hidden' : '';
     if (open) {
+      document.addEventListener('keydown', handleMenuKey, true);
       menu.scrollTop = 0;
       closeMenu?.focus({ preventScroll: true });
+    } else {
+      document.removeEventListener('keydown', handleMenuKey, true);
     }
   };
 
-  menu?.addEventListener('keydown', (e) => {
+  const handleMenuKey = (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
       setMenu(false);
       return;
     }
-    if (e.key !== 'Tab') return;
-    const last = menu.querySelector('.menu-cta');
-    if (e.shiftKey ? e.target === closeMenu : e.target === last) {
-      e.preventDefault();
-      (e.shiftKey ? last : closeMenu)?.focus();
-    }
-  });
+    if (e.key !== 'Tab' || e.ctrlKey || e.metaKey) return;
+    // Safari may skip links on Tab. Step through the menu in DOM order.
+    const items = Array.from(menu.querySelectorAll('button:enabled, a[href]'));
+    if (!items.length) return;
+    e.preventDefault();
+    if (e.shiftKey) items.reverse();
+    const index = items.indexOf(document.activeElement);
+    items[(index + 1) % items.length].focus();
+  };
 
   openMenu?.addEventListener('click', () => setMenu(true));
   closeMenu?.addEventListener('click', () => setMenu(false));
