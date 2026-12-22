@@ -1,4 +1,1 @@
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-85Z0LZQS16');
+// Analytics now loads only through cookie-choices.js after opt-in.
